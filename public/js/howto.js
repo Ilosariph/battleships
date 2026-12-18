@@ -3,7 +3,7 @@ import { cellsOf, HIT, MISS, SIZE, WATER } from './battleships.js';
 import { buildBoard, paint } from './board.js';
 import { caption, chips, el, keycap, pointer, steps } from './tutorial.js';
 
-function miniBoard(stage, size = 165) {
+function miniBoard(stage, size = 215) {
   const wrap = el('div', 'board-wrap', stage);
   wrap.style.setProperty('--board', `${size}px`);
   return buildBoard(wrap);
@@ -38,15 +38,10 @@ export const pages = [
         if (k >= 2) ship = k < 4 ? { ...d, lifted: true } : moved;
         if (k >= 5) ship = { ...moved, vertical: true };
         paint(v, { ships: [...ships, ship], ghost });
-        if (k === 0) { ptr.to(at(4, 4)); cap.set('Drag to move'); }
-        if (k === 1) ptr.to(at(4, 4), { long: true });
-        if (k === 2) ptr.to(at(5, 5));
-        if (k === 3) ptr.to(at(6, 6));
-        if (k === 4) { ptr.to(at(6, 6)); cap.set('Tap to rotate'); }
-        if (k === 5) ptr.to(at(6, 6), { press: true });
-        if (k === 6) { ptr.hide(); cap.set('Ready!'); }
-        if (k === 0) paint(v, { ships: [...ships, d] });
-      });
+        if (k === 0) { cap.set('Drag to move'); paint(v, { ships: [...ships, d] }); }
+        if (k === 4) cap.set('Tap to rotate');
+        if (k === 6) cap.set('Ready!');
+      }, { ptr, tap: k => [null, [at(4, 4), { long: true }], [at(5, 5), { press: false }], [at(6, 6), { press: false }], [at(6, 6), { press: false }], at(6, 6), null][k] });
     },
   },
   {
@@ -65,11 +60,8 @@ export const pages = [
         const sunk = k > shots.length - 1;
         const last = done.length ? { r: done.at(-1)[0], c: done.at(-1)[1] } : null;
         paint(v, { shots: grid, ships: sunk ? [{ ...target, sunk: true, revealed: true }] : [], targetable: true, last });
-        if (k < shots.length) ptr.to(v.cells[shots[k][0]][shots[k][1]]);
-        else ptr.hide();
-        if (k > 0 && k <= shots.length) ptr.to(v.cells[last.r][last.c], { press: true });
         cap.set(k ? done.at(-1)[2] : 'Your turn');
-      });
+      }, { ptr, tap: k => (k > 0 && k <= shots.length ? v.cells[shots[k - 1][0]][shots[k - 1][1]] : null) });
     },
   },
   {
