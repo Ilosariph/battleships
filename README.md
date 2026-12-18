@@ -12,6 +12,7 @@ A small Node server (no npm dependencies) serves `public/` and runs online match
 - Drag ships to place them, tap to rotate (or `R`), *Shuffle* for a random layout.
 - Optional "Hit = shoot again" rule. Keyboard targeting with arrow keys and `Enter`.
 - vs-computer games auto-save to `localStorage`; light/dark theme.
+- **Animated how-to-play guide**: the `?` button (or `?` key) walks through the rules on little animated boards.
 
 ## Run
 
@@ -41,6 +42,7 @@ npm test                       # logic, AI and room tests (node --test, no deps)
 | `public/js/battleships.js` | Pure game logic: fleet placement, firing, computer opponent (shared with the server) |
 | `public/js/board.js` | Board and fleet-tracker rendering |
 | `public/js/main.js` | Menu, placement, vs-computer and online game flow |
+| `public/js/tutorial.js`, `public/js/howto.js` | Animated how-to-play guide (shared modal + this game's scripted pages) |
 | `server/rooms.js` | Online room state and validation |
 | `server/server.js` | Static file server, WebSocket message handling, room cleanup |
 | `server/ws.js` | Minimal WebSocket implementation |

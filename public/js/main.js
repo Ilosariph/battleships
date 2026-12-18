@@ -1,3 +1,5 @@
+import { pages as howtoPages } from './howto.js';
+import { createTutorial } from './tutorial.js';
 import {
   aiShot, allSunk, canPlace, cellsOf, emptyGrid, fire, FLEET, HIT, isSunk, LEVELS, MISS, newBoard, randomFleet,
   SIZE, UNKNOWN,
@@ -809,3 +811,7 @@ if (roomParam.length === 4) {
 } else {
   render();
 }
+
+// ── How to play ──
+const tutorial = createTutorial({ pages: howtoPages, button: $('#helpBtn') });
+$('#howtoBtn').addEventListener('click', () => tutorial.open());
