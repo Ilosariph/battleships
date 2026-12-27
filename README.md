@@ -13,6 +13,7 @@ A small Node server (no npm dependencies) serves `public/` and runs online match
 - Optional "Hit = shoot again" rule. Keyboard targeting with arrow keys and `Enter`.
 - vs-computer games auto-save to `localStorage`; light/dark theme.
 - **Animated how-to-play guide**: the `?` button (or `?` key) walks through the rules on little animated boards.
+- English and German (Swiss spelling): follows the browser language, with an EN/DE toggle in the top bar.
 
 ## Run
 
@@ -43,6 +44,7 @@ npm test                       # logic, AI and room tests (node --test, no deps)
 | `public/js/board.js` | Board and fleet-tracker rendering |
 | `public/js/main.js` | Menu, placement, vs-computer and online game flow |
 | `public/js/tutorial.js`, `public/js/howto.js` | Animated how-to-play guide (shared modal + this game's scripted pages) |
+| `public/js/i18n.js`, `public/js/de.js` | English/German UI: shared translation helper + this game's German strings |
 | `server/rooms.js` | Online room state and validation |
 | `server/server.js` | Static file server, WebSocket message handling, room cleanup |
 | `server/ws.js` | Minimal WebSocket implementation |

@@ -2,6 +2,7 @@
 import { cellsOf, HIT, MISS, SIZE, WATER } from './battleships.js';
 import { buildBoard, paint } from './board.js';
 import { caption, chips, el, keycap, pointer, steps } from './tutorial.js';
+import { t } from './i18n.js';
 
 function miniBoard(stage, size = 215) {
   const wrap = el('div', 'board-wrap', stage);
@@ -19,8 +20,8 @@ const FLEET = [
 
 export const pages = [
   {
-    title: 'Hide your fleet',
-    text: 'Each side hides five ships on a 10×10 grid: Carrier (5), Battleship (4), Cruiser (3), Submarine (3) and Destroyer (2). <b>Drag</b> a ship to move it, <b>tap</b> it to rotate. Ships are straight and may not overlap.',
+    title: t('Hide your fleet'),
+    text: t('Each side hides five ships on a 10×10 grid: Carrier (5), Battleship (4), Cruiser (3), Submarine (3) and Destroyer (2). <b>Drag</b> a ship to move it, <b>tap</b> it to rotate. Ships are straight and may not overlap.'),
     scene(stage) {
       const v = miniBoard(stage);
       const ptr = pointer(stage);
@@ -45,14 +46,14 @@ export const pages = [
     },
   },
   {
-    title: 'Fire!',
-    text: 'Take turns firing at the enemy grid. A dot is a <b>miss</b>, a red mark a <b>hit</b>. When every square of a ship is hit, it <b>sinks</b>. Sink all five enemy ships to win.',
+    title: t('Fire!'),
+    text: t('Take turns firing at the enemy grid. A dot is a <b>miss</b>, a red mark a <b>hit</b>. When every square of a ship is hit, it <b>sinks</b>. Sink all five enemy ships to win.'),
     scene(stage) {
       const v = miniBoard(stage);
       const ptr = pointer(stage);
       const cap = caption(stage);
       const target = { r: 3, c: 6, len: 3, vertical: false };
-      const shots = [[2, 2, 'Miss'], [6, 3, 'Miss'], [3, 7, 'Hit!'], [3, 8, 'Hit!'], [3, 9, 'Miss'], [3, 6, 'Sunk!']];
+      const shots = [[2, 2, t('Miss')], [6, 3, t('Miss')], [3, 7, t('Hit!')], [3, 8, t('Hit!')], [3, 9, t('Miss')], [3, 6, t('Sunk!')]];
       return steps([0.8, ...shots.map(() => 0.85), 2], k => {
         const grid = noShots();
         const done = shots.slice(0, k);
@@ -60,13 +61,13 @@ export const pages = [
         const sunk = k > shots.length - 1;
         const last = done.length ? { r: done.at(-1)[0], c: done.at(-1)[1] } : null;
         paint(v, { shots: grid, ships: sunk ? [{ ...target, sunk: true, revealed: true }] : [], targetable: true, last });
-        cap.set(k ? done.at(-1)[2] : 'Your turn');
+        cap.set(k ? done.at(-1)[2] : t('Your turn'));
       }, { ptr, tap: k => (k > 0 && k <= shots.length ? v.cells[shots[k - 1][0]][shots[k - 1][1]] : null) });
     },
   },
   {
-    title: 'Options',
-    text: '<b>Hit = shoot again</b>: a hit earns another shot. <b>Ships can\'t touch</b>: ships keep a gap of one square, even at corners – so squares diagonal to a hit and all around a sunk ship are marked as <b>water</b> for you.',
+    title: t('Options'),
+    text: t('<b>Hit = shoot again</b>: a hit earns another shot. <b>Ships can\'t touch</b>: ships keep a gap of one square, even at corners – so squares diagonal to a hit and all around a sunk ship are marked as <b>water</b> for you.'),
     scene(stage) {
       const v = miniBoard(stage);
       const cap = caption(stage);
@@ -83,17 +84,17 @@ export const pages = [
           for (let r = ship.r - 1; r <= ship.r + 1; r++) for (let c = ship.c - 1; c <= ship.c + ship.len; c++) if (!grid[r][c]) grid[r][c] = WATER;
         }
         paint(v, { shots: grid, ships: sunk ? [{ ...ship, sunk: true, revealed: true }] : [], targetable: true, last: hits.length ? { r: hits.at(-1)[0], c: hits.at(-1)[1] } : null });
-        cap.set(k === 0 ? 'Ships can\'t touch' : sunk ? 'Sunk – water all around' : 'Hit – shoot again');
+        cap.set(k === 0 ? t('Ships can\'t touch') : sunk ? t('Sunk – water all around') : t('Hit – shoot again'));
       });
     },
   },
   {
-    title: 'Ways to play',
-    text: 'Play the <b>computer</b> on Easy, Normal or Hard, or a friend <b>online</b>: create a room and share its 4-letter code or invite link, or use quick match. Rooms you create use your settings.',
+    title: t('Ways to play'),
+    text: t('Play the <b>computer</b> on Easy, Normal or Hard, or a friend <b>online</b>: create a room and share its 4-letter code or invite link, or use quick match. Rooms you create use your settings.'),
     scene(stage) {
       stage.style.flexDirection = 'column';
-      const c = chips(stage, ['🖥 vs Computer', '🌐 Online · room K7QF']);
-      const lv = chips(stage, ['Easy', 'Normal', 'Hard']);
+      const c = chips(stage, [`🖥 ${t('vs Computer')}`, `🌐 ${t('Online · room {code}', { code: 'K7QF' })}`]);
+      const lv = chips(stage, [t('Easy'), t('Normal'), t('Hard')]);
       return steps([1.4, 0.7, 0.7, 2], k => {
         c.set(k < 3 ? 0 : 1);
         lv.set(k < 3 ? k : -1);
@@ -102,8 +103,8 @@ export const pages = [
     },
   },
   {
-    title: 'Keyboard',
-    text: 'Arrow keys move over enemy waters, <kbd>Enter</kbd> fires. While placing, <kbd>R</kbd> rotates the ship under the pointer. <kbd>?</kbd> opens this guide.',
+    title: t('Keyboard'),
+    text: t('Arrow keys move over enemy waters, <kbd>Enter</kbd> fires. While placing, <kbd>R</kbd> rotates the ship under the pointer. <kbd>?</kbd> opens this guide.'),
     scene(stage) {
       const v = miniBoard(stage);
       const key = keycap(stage);

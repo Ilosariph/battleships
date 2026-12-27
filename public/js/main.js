@@ -1,5 +1,6 @@
 import { pages as howtoPages } from './howto.js';
 import { createTutorial } from './tutorial.js';
+import { t } from './i18n.js';
 import {
   aiShot, allSunk, canPlace, cellsOf, emptyGrid, fire, FLEET, HIT, isSunk, LEVELS, MISS, newBoard, randomFleet,
   SIZE, UNKNOWN,
@@ -19,7 +20,7 @@ const tabSeat = {
   del() { try { sessionStorage.removeItem('bs-online'); } catch { /* storage unavailable */ } },
 };
 const esc = s => String(s).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
-const LEVEL_NAME = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+const LEVEL_NAME = { easy: t('Easy'), normal: t('Normal'), hard: t('Hard') };
 const AI_DELAY = 700;
 
 // ── Dark mode (defaults to the system setting) ──
@@ -74,7 +75,7 @@ function vm() {
       myTurn: g.phase === 'battle' && g.turn === 'me',
       last: g.last,
       winner: g.winner,
-      oppName: 'The computer',
+      oppName: t('The computer'),
     };
   }
   const s = online.state;
@@ -91,7 +92,7 @@ function vm() {
     myTurn: s.myTurn && !online.firing,
     last: s.last,
     winner: s.winner,
-    oppName: s.opp?.name ?? 'Opponent',
+    oppName: s.opp?.name ?? t('Opponent'),
   };
 }
 
@@ -108,7 +109,7 @@ function render() {
   const v = vm();
   document.body.dataset.phase = v.phase;
   $('#modeBadge').hidden = false;
-  $('#modeBadge').textContent = mode === 'ai' ? `vs Computer · ${LEVEL_NAME[game.level]}` : 'Online';
+  $('#modeBadge').textContent = mode === 'ai' ? `${t('vs Computer')} · ${LEVEL_NAME[game.level]}` : t('Online');
   renderBoards(v);
   renderStatus(v);
   renderRoomBar();
@@ -160,13 +161,13 @@ function lastText(v) {
   if (!l) return '';
   const at = coord(l.r, l.c);
   if (l.by === 'me') {
-    if (l.result === 'miss') return `${at}: miss.`;
-    if (l.result === 'hit') return `${at}: hit!`;
-    return `${at}: you sank the ${l.ship}!`;
+    if (l.result === 'miss') return t('{at}: miss.', { at });
+    if (l.result === 'hit') return t('{at}: hit!', { at });
+    return t('{at}: you sank the {ship}!', { at, ship: t(l.ship) });
   }
-  if (l.result === 'miss') return `${v.oppName} missed at ${at}.`;
-  if (l.result === 'hit') return `${v.oppName} hit your ${l.ship} at ${at}.`;
-  return `${v.oppName} sank your ${l.ship}!`;
+  if (l.result === 'miss') return t('{name} missed at {at}.', { name: v.oppName, at });
+  if (l.result === 'hit') return t('{name} hit your {ship} at {at}.', { name: v.oppName, ship: t(l.ship), at });
+  return t('{name} sank your {ship}!', { name: v.oppName, ship: t(l.ship) });
 }
 
 function renderStatus(v) {
@@ -174,36 +175,36 @@ function renderStatus(v) {
   let turn = '';
   const s = mode === 'online' ? online.state : null;
   if (v.phase === 'connecting') {
-    turn = online.intent?.t === 'quick' ? 'Looking for an opponent…' : 'Connecting…';
+    turn = online.intent?.t === 'quick' ? t('Looking for an opponent…') : t('Connecting…');
   } else if (v.phase === 'place') {
     if (mode === 'ai') {
-      event = 'Position your fleet.';
-      turn = 'Start the battle when you are ready.';
+      event = t('Position your fleet.');
+      turn = t('Start the battle when you are ready.');
     } else if (!s.opp) {
-      event = online.quick ? 'Looking for an opponent…' : 'Waiting for your opponent to join.';
-      turn = online.quick ? 'Position your fleet meanwhile.' : 'Send them the invite link. Position your fleet meanwhile.';
+      event = online.quick ? t('Looking for an opponent…') : t('Waiting for your opponent to join.');
+      turn = online.quick ? t('Position your fleet meanwhile.') : t('Send them the invite link. Position your fleet meanwhile.');
     } else if (!s.me.ready) {
-      event = `Playing against ${s.opp.name}. Position your fleet.`;
-      turn = s.opp.ready ? `${s.opp.name} is ready.` : `${s.opp.name} is placing ships.`;
+      event = t('Playing against {name}. Position your fleet.', { name: s.opp.name });
+      turn = s.opp.ready ? t('{name} is ready.', { name: s.opp.name }) : t('{name} is placing ships.', { name: s.opp.name });
     } else {
-      event = 'Fleet locked in.';
-      turn = `Waiting for ${s.opp.name}…`;
+      event = t('Fleet locked in.');
+      turn = t('Waiting for {name}…', { name: s.opp.name });
     }
   } else {
-    event = lastText(v) || (v.myTurn ? 'You go first.' : `${v.oppName} goes first.`);
+    event = lastText(v) || (v.myTurn ? t('You go first.') : t('{name} goes first.', { name: v.oppName }));
     if (v.phase === 'over') {
-      turn = s?.opp?.left && v.winner === 'me' ? `${v.oppName} left the game. You win!`
-        : v.winner === 'me' ? 'Victory! The enemy fleet is gone.' : 'Defeat. Your fleet has been sunk.';
+      turn = s?.opp?.left && v.winner === 'me' ? t('{name} left the game. You win!', { name: v.oppName })
+        : v.winner === 'me' ? t('Victory! The enemy fleet is gone.') : t('Defeat. Your fleet has been sunk.');
     } else if (s && !s.opp?.connected) {
-      turn = `${v.oppName} disconnected. Waiting for them to come back…`;
+      turn = t('{name} disconnected. Waiting for them to come back…', { name: v.oppName });
     } else if (v.myTurn || (mode === 'online' && s.myTurn)) {
-      turn = v.last?.by === 'me' && v.last.result !== 'miss' ? 'Fire again!' : 'Your turn: fire at enemy waters.';
+      turn = v.last?.by === 'me' && v.last.result !== 'miss' ? t('Fire again!') : t('Your turn: fire at enemy waters.');
     } else {
-      turn = `${v.oppName} is aiming…`;
+      turn = t('{name} is aiming…', { name: v.oppName });
     }
   }
-  if (mode === 'online' && !online.connected && v.phase !== 'connecting') turn = 'Connection lost. Reconnecting…';
-  if (mode === 'online' && !online.connected && v.phase === 'connecting' && online.retry > 0) turn = 'Cannot reach the server. Retrying…';
+  if (mode === 'online' && !online.connected && v.phase !== 'connecting') turn = t('Connection lost. Reconnecting…');
+  if (mode === 'online' && !online.connected && v.phase === 'connecting' && online.retry > 0) turn = t('Cannot reach the server. Retrying…');
   $('#statusEvent').textContent = event;
   $('#statusTurn').textContent = turn;
   $('#status').classList.toggle('alert', v.phase === 'battle' && !!v.myTurn);
@@ -215,7 +216,7 @@ function renderRoomBar() {
   if (!show) return;
   $('#roomCode').textContent = online.code;
   const opp = online.state?.opp;
-  $('#oppStatus').textContent = !opp ? 'waiting for opponent' : opp.left ? `${opp.name} left` : opp.connected ? `${opp.name} online` : `${opp.name} offline`;
+  $('#oppStatus').textContent = !opp ? t('waiting for opponent') : opp.left ? t('{name} left', { name: opp.name }) : opp.connected ? t('{name} online', { name: opp.name }) : t('{name} offline', { name: opp.name });
   $('#oppStatus').className = `opp-status ${opp?.connected && !opp.left ? 'on' : ''}`;
   $('#copyLink').hidden = !!opp;
 }
@@ -224,26 +225,26 @@ function renderActions(v) {
   const btns = [];
   const add = (act, label, accent = false, disabled = false) => {
     const confirming = confirmAct === act;
-    btns.push(`<button data-act="${act}" class="${accent || confirming ? 'btn-accent' : ''}"${disabled ? ' disabled' : ''}>${confirming ? 'Sure? Click again' : label}</button>`);
+    btns.push(`<button data-act="${act}" class="${accent || confirming ? 'btn-accent' : ''}"${disabled ? ' disabled' : ''}>${confirming ? t('Sure? Click again') : label}</button>`);
   };
   const s = online?.state;
-  if (mode === 'online' && !online.connected && (v.phase !== 'connecting' || online.retry > 0)) add('reconnect', 'Reconnect', true);
+  if (mode === 'online' && !online.connected && (v.phase !== 'connecting' || online.retry > 0)) add('reconnect', t('Reconnect'), true);
   if (v.phase === 'place') {
     if (v.editable) {
-      add('shuffle', 'Shuffle');
-      add('ready', mode === 'ai' ? 'Start battle' : 'Ready', true);
+      add('shuffle', t('Shuffle'));
+      add('ready', mode === 'ai' ? t('Start battle') : t('Ready'), true);
     } else if (mode === 'online' && !s.closed) {
-      add('unready', 'Edit fleet');
+      add('unready', t('Edit fleet'));
     }
-    if (mode === 'online') add('leave', 'Leave room');
+    if (mode === 'online') add('leave', t('Leave room'));
   } else if (v.phase === 'battle') {
-    add(mode === 'ai' ? 'resign' : 'leave', mode === 'ai' ? 'Resign' : 'Leave game');
+    add(mode === 'ai' ? 'resign' : 'leave', mode === 'ai' ? t('Resign') : t('Leave game'));
   } else if (v.phase === 'over') {
-    if (mode === 'ai') add('again', 'Play again', true);
-    else if (!s.closed) add('rematch', s.me.rematch ? 'Rematch requested…' : s.opp?.rematch ? 'Accept rematch' : 'Rematch', true, s.me.rematch);
-    add('menu', 'Menu');
+    if (mode === 'ai') add('again', t('Play again'), true);
+    else if (!s.closed) add('rematch', s.me.rematch ? t('Rematch requested…') : s.opp?.rematch ? t('Accept rematch') : t('Rematch'), true, s.me.rematch);
+    add('menu', t('Menu'));
   } else if (v.phase === 'connecting') {
-    add('leave', 'Cancel');
+    add('leave', t('Cancel'));
   }
   $('#actions').innerHTML = btns.join('');
 }
@@ -253,7 +254,7 @@ function renderModal(v) {
   $('#overModal').hidden = !show;
   if (!show) return;
   const won = v.winner === 'me';
-  $('#overTitle').textContent = won ? 'Victory!' : 'Defeat';
+  $('#overTitle').textContent = won ? t('Victory!') : t('Defeat');
   $('#overTitle').className = `modal-title ${won ? 'won' : 'lost'}`;
   let shots;
   let hits;
@@ -265,20 +266,20 @@ function renderModal(v) {
     shots = flat.filter(x => x === MISS || x === HIT).length;
     hits = flat.filter(x => x === HIT).length;
   }
-  const lines = [`${shots} shots · ${shots ? Math.round((hits / shots) * 100) : 0}% accuracy`];
+  const lines = [t('{shots} shots · {pct}% accuracy', { shots, pct: shots ? Math.round((hits / shots) * 100) : 0 })];
   if (mode === 'ai') lines.push(recordText(game.level));
-  else if (online.state.opp?.left) lines.push(`${esc(v.oppName)} left the game.`);
-  else if (online.state.opp?.rematch && !online.state.me.rematch) lines.push(`${esc(v.oppName)} wants a rematch.`);
+  else if (online.state.opp?.left) lines.push(t('{name} left the game.', { name: esc(v.oppName) }));
+  else if (online.state.opp?.rematch && !online.state.me.rematch) lines.push(t('{name} wants a rematch.', { name: esc(v.oppName) }));
   $('#overSub').innerHTML = lines.join('<br>');
   const closed = mode === 'online' && online.state.closed;
-  $('#againBtn').textContent = mode === 'ai' ? 'Play again' : closed ? 'Menu' : online.state.me.rematch ? 'Waiting…' : 'Rematch';
+  $('#againBtn').textContent = mode === 'ai' ? t('Play again') : closed ? t('Menu') : online.state.me.rematch ? t('Waiting…') : t('Rematch');
   $('#againBtn').disabled = mode === 'online' && !closed && online.state.me.rematch;
 }
 
 function recordText(level) {
   const r = store.get('bs-stats', {})[level];
-  if (!r) return `No games vs ${LEVEL_NAME[level]} yet.`;
-  return `Record vs ${LEVEL_NAME[level]}: ${r.w}W – ${r.l}L${r.best ? ` · best win ${r.best} shots` : ''}`;
+  if (!r) return t('No games vs {level} yet.', { level: LEVEL_NAME[level] });
+  return t('Record vs {level}: {w}W – {l}L', { level: LEVEL_NAME[level], w: r.w, l: r.l }) + (r.best ? ` · ${t('best win {n} shots', { n: r.best })}` : '');
 }
 
 function renderMenu() {
@@ -293,11 +294,11 @@ function renderMenu() {
   if (document.activeElement !== $('#nameInput')) $('#nameInput').value = settings.name;
   $('#record').textContent = recordText(settings.level);
   const resume = [];
-  if (game && game.phase !== 'over') resume.push(`<button class="btn-accent wide" data-resume="ai">Continue vs Computer (${LEVEL_NAME[game.level]})</button>`);
-  if (online) resume.push(`<button class="btn-accent wide" data-resume="online">Back to online game${online.code ? ` · ${online.code}` : ''}</button>`);
+  if (game && game.phase !== 'over') resume.push(`<button class="btn-accent wide" data-resume="ai">${t('Continue vs Computer ({level})', { level: LEVEL_NAME[game.level] })}</button>`);
+  if (online) resume.push(`<button class="btn-accent wide" data-resume="online">${t('Back to online game')}${online.code ? ` · ${online.code}` : ''}</button>`);
   else {
     const saved = store.get('bs-online', null);
-    if (saved) resume.push(`<button class="wide" data-resume="rejoin">Rejoin room ${esc(saved.code)}</button>`);
+    if (saved) resume.push(`<button class="wide" data-resume="rejoin">${t('Rejoin room {code}', { code: esc(saved.code) })}</button>`);
   }
   $('#resume').innerHTML = resume.join('');
 }
@@ -604,10 +605,10 @@ function onServer(m) {
     if (m.gone || m.fatal) {
       const msg = m.msg;
       leaveOnline(!m.fatal);
-      showOnlineError(msg);
+      showOnlineError(t(msg));
       return;
     }
-    toast(m.msg);
+    toast(t(m.msg));
   }
   if (mode === 'online') render();
 }
@@ -716,7 +717,7 @@ $('#joinForm').addEventListener('submit', e => {
   e.preventDefault();
   const code = $('#codeInput').value.trim().toUpperCase();
   if (code.length !== 4) {
-    showOnlineError('Room codes have 4 characters.');
+    showOnlineError(t('Room codes have 4 characters.'));
     return;
   }
   joinRoom(code);
@@ -744,7 +745,7 @@ $('#copyLink').addEventListener('click', async () => {
   const url = `${location.origin}${location.pathname}?room=${online.code}`;
   try {
     await navigator.clipboard.writeText(url);
-    toast('Invite link copied');
+    toast(t('Invite link copied'));
   } catch {
     toast(url);
   }
